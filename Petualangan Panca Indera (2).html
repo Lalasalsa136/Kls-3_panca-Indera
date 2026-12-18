@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petualangan Panca Indera</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#8fd3f8;--blue:#1f6fb2;--ink:#17365c;--yel:#ffe89a;--mint:#bdf0d6;--peach:#ffd3bd;--ok:#1d8a55;--no:#c2553a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--ink);background:linear-gradient(#bfe8ff,#eef9ff 60%,#e3f8ec);min-height:100vh;font-size:17px;line-height:1.45}
+header{display:flex;gap:8px;align-items:center;justify-content:space-between;max-width:980px;margin:auto;padding:10px 14px;flex-wrap:wrap}
+main{max-width:980px;margin:auto;padding:0 14px 40px}
+h1{font-size:clamp(30px,7vw,52px);font-weight:900;color:var(--blue);line-height:1.1;text-align:center}
+h2{font-size:clamp(23px,5vw,32px);font-weight:900;color:var(--blue);text-align:center;margin:6px 0 12px}
+h3{font-weight:900;margin-bottom:6px}
+.c{text-align:center}
+.card{background:#fff;border-radius:24px;padding:18px;box-shadow:0 6px 0 #b9dcf2;margin-bottom:16px}
+button{font:inherit;font-weight:800;color:var(--ink);cursor:pointer;border:0;border-radius:18px;padding:13px 20px;background:#fff;box-shadow:0 4px 0 #a9cde6;min-height:48px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a9cde6}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+button:disabled{cursor:default;opacity:.65}
+.big{background:#ffcf3f;box-shadow:0 5px 0 #d99f0c;font-size:20px;padding:15px 28px}
+.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #134a7a}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.two{display:grid;gap:16px;grid-template-columns:1.5fr 1fr;align-items:start}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.bar{flex:1;min-width:150px;height:18px;background:#fff;border-radius:9px;overflow:hidden;border:2px solid #fff}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#5fd39a,#ffcf3f)}
+svg{max-width:100%;height:auto;display:block;margin:auto}
+.hs{cursor:pointer}.hs circle.n{fill:#fff;stroke:var(--blue);stroke-width:3}.hs text{font:900 15px Nunito,sans-serif;fill:var(--ink);pointer-events:none}
+.hs.seen circle.n{fill:var(--mint)}.hs.on circle.n{fill:#ffcf3f}.hs line{stroke:var(--ink);stroke-width:1.8}.hs.on line{stroke:#e07a00;stroke-width:3.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chips button{padding:8px 12px;font-size:15px}
+.chips .seen{background:var(--mint)}.chips .on{background:#ffcf3f}
+.info{background:var(--yel);border-radius:20px;padding:16px;min-height:130px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px}
+.opts button{text-align:left;border:3px solid #d5ebfa}
+.opts button.ok{background:var(--mint);border-color:var(--ok);opacity:1}
+.opts button.no{background:var(--peach);border-color:var(--no);opacity:1}
+.fb{margin-top:12px;border-radius:18px;padding:14px;font-weight:800}
+.fb.ok{background:var(--mint)}.fb.no{background:var(--peach)}
+.loc{text-align:center;border-radius:26px;padding:14px;box-shadow:0 6px 0 #00000018}
+.stars{font-size:22px;letter-spacing:2px;color:#c9d6e2;text-align:center}.stars b{color:#f5ad00}
+.bigstar{font-size:56px}
+.emo{font-size:54px;line-height:1.2}
+input{font:inherit;font-weight:800;padding:12px 16px;border-radius:16px;border:3px solid var(--sky);text-align:center;width:min(360px,100%);color:var(--ink)}
+.cert{border:10px double #f5ad00;background:#fffdf3;text-align:center}
+ul,ol{padding-left:22px}
+.pop{animation:pop .4s}@keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.05)}}
+.float{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.pop,.float{animation:none}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY='panca1';
+const blank=()=>({seen:{},done:{},best:null,name:'',guru:false});
+let S=blank();try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- karakter ---------- */
+const face=(x,y)=>`<g transform="translate(${x},${y})"><circle cx="-13" r="7" fill="#17365c"/><circle cx="13" r="7" fill="#17365c"/><circle cx="-11" cy="-2" r="2.5" fill="#fff"/><circle cx="15" cy="-2" r="2.5" fill="#fff"/><path d="M-10 13Q0 23 10 13" stroke="#17365c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-24" cy="10" r="5" fill="#ff9d9d" opacity=".6"/><circle cx="24" cy="10" r="5" fill="#ff9d9d" opacity=".6"/></g>`;
+const ST='stroke="#17365c" stroke-width="3.5" stroke-linejoin="round"';
+const BODY={
+mata:`<circle cx="60" cy="62" r="46" fill="#fff" ${ST}/><circle cx="60" cy="38" r="17" fill="#4aa8e8"/><circle cx="60" cy="38" r="9" fill="#17365c"/><circle cx="64" cy="34" r="3.5" fill="#fff"/>${face(60,74)}`,
+telinga:`<path d="M28 55C26 -2 106 2 100 52C97 76 80 78 78 96C72 120 36 114 40 94C45 82 30 80 28 55Z" fill="#ffc9a3" ${ST}/><path d="M45 38C56 18 88 24 86 46" fill="none" stroke="#e59a72" stroke-width="6" stroke-linecap="round"/>${face(63,64)}`,
+hidung:`<path d="M60 12C74 12 74 46 90 66C122 74 108 112 82 102C72 114 48 114 38 102C12 112 -2 74 30 66C46 46 46 12 60 12Z" fill="#ffbd94" ${ST}/>${face(60,68)}<ellipse cx="42" cy="96" rx="7" ry="4" fill="#a85b45"/><ellipse cx="78" cy="96" rx="7" ry="4" fill="#a85b45"/>`,
+lidah:`<path d="M20 28Q60 8 100 28C106 70 94 112 60 112C26 112 14 70 20 28Z" fill="#ff8fa3" ${ST}/><path d="M60 22V40M60 94V106" stroke="#d9647c" stroke-width="4" stroke-linecap="round"/>${face(60,62)}`,
+kulit:`<path d="M30 62V30q0-10 9-10t9 10v16V18q0-10 9-10t9 10v28V22q0-10 9-10t9 10v32l8-12q8-8 14-1q3 5-3 13L84 94Q74 114 54 112Q30 110 30 84Z" fill="#ffd0a8" ${ST}/>${face(56,76)}`};
+const mascot=(k,w=110)=>`<svg viewBox="0 0 120 120" width="${w}" role="img" aria-label="Sahabat ${k}">${BODY[k]}</svg>`;
+const prof=(w=150)=>`<svg viewBox="0 0 160 210" width="${w}" role="img" aria-label="Profesor Panca">
+<rect x="30" y="108" width="28" height="52" rx="12" fill="#a8703f" ${ST}/>
+<path d="M60 165V196M96 165V196" stroke="#17365c" stroke-width="15" stroke-linecap="round"/><path d="M52 200h18M90 200h18" stroke="#7a4a28" stroke-width="13" stroke-linecap="round"/>
+<path d="M46 118Q78 100 110 118L114 170H42Z" fill="#6fcf9a" ${ST}/><path d="M58 114L96 168" stroke="#a8703f" stroke-width="8"/>
+<path d="M50 124L30 156" stroke="#ffd0a8" stroke-width="13" stroke-linecap="round"/><path d="M107 124L130 142" stroke="#ffd0a8" stroke-width="13" stroke-linecap="round"/>
+<path d="M130 142L136 122" stroke="#7a4a28" stroke-width="8" stroke-linecap="round"/><circle cx="138" cy="104" r="19" fill="#cdeeff" stroke="#17365c" stroke-width="6"/>
+<circle cx="78" cy="72" r="40" fill="#ffd0a8" ${ST}/><path d="M40 66Q46 42 80 46Q106 44 116 66Q112 30 78 30Q44 32 40 66Z" fill="#5b3a29"/>
+<path d="M44 48Q46 8 78 8Q110 8 112 48Z" fill="#e9c07a" ${ST}/><ellipse cx="78" cy="49" rx="52" ry="9" fill="#e9c07a" ${ST}/><path d="M46 38h64" stroke="#e8734f" stroke-width="8"/>
+${face(78,76)}</svg>`;
+
+/* ---------- anatomi ---------- */
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="800" fill="#4a6483">${t}</text>`;
+const ART={
+mata:`${T(250,18,'Mata dilihat dari depan')}
+<path d="M172 52Q245 22 330 50" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/>
+<path d="M170 102Q250 48 330 102Q250 148 170 102Z" fill="#fff" stroke="#17365c" stroke-width="3"/><circle cx="250" cy="100" r="27" fill="#8a5a33"/><circle cx="250" cy="100" r="12" fill="#111"/><circle cx="257" cy="93" r="5" fill="#fff"/>
+<path d="M170 102Q250 48 330 102Q250 70 170 102Z" fill="#ffc9a3" stroke="#17365c" stroke-width="3"/>
+<path d="M190 90l-12-12M212 80l-7-15M235 75l-2-16M262 75l3-16M287 81l8-15M310 91l13-12" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M20 160H480" stroke="#bcd9ee" stroke-width="3" stroke-dasharray="8 8"/>${T(250,185,'Mata dibelah dari samping')}
+<path d="M340 322Q390 330 445 355" fill="none" stroke="#e7b93e" stroke-width="30" stroke-linecap="round"/>
+<ellipse cx="162" cy="300" rx="30" ry="62" fill="#d6f1ff" stroke="#17365c" stroke-width="3"/>
+<circle cx="255" cy="300" r="105" fill="#fff" stroke="#17365c" stroke-width="3"/><circle cx="255" cy="300" r="94" fill="#a4553f"/><circle cx="255" cy="300" r="84" fill="#ffa25c"/><circle cx="255" cy="300" r="74" fill="#e4f6ff"/>
+<path d="M166 244Q150 300 166 356L188 346V254Z" fill="#e4f6ff"/>
+<path d="M166 244L178 280M166 356L178 320" stroke="#8a5a33" stroke-width="11" stroke-linecap="round"/>
+<ellipse cx="196" cy="300" rx="19" ry="40" fill="#bfe3ff" stroke="#1f6fb2" stroke-width="3"/>${T(80,304,'Cahaya ➜')}`,
+telinga:`<path d="M120 80C20 40 5 190 55 265C75 305 125 300 125 262C125 235 150 225 150 200V150C175 120 160 95 120 80Z" fill="#ffc9a3" stroke="#17365c" stroke-width="3"/>
+<path d="M115 108C60 85 48 170 80 215C95 240 120 215 118 190" fill="none" stroke="#e59a72" stroke-width="10" stroke-linecap="round"/>
+<path d="M105 158Q180 148 262 158V196Q180 188 105 200Z" fill="#c9776a" stroke="#17365c" stroke-width="3"/>
+<path d="M264 136Q300 120 350 140L352 215Q300 232 266 210Z" fill="#fdeae2" stroke="#17365c" stroke-width="2"/>
+<path d="M310 214Q320 270 372 300" fill="none" stroke="#e8a08a" stroke-width="16" stroke-linecap="round"/>
+<path d="M268 148L258 206" stroke="#e8557a" stroke-width="7" stroke-linecap="round"/>
+<path d="M266 178L290 152" stroke="#f7d774" stroke-width="10" stroke-linecap="round"/><circle cx="293" cy="150" r="9" fill="#f7d774" stroke="#9a7a12" stroke-width="2"/>
+<path d="M298 152Q320 150 316 178" fill="none" stroke="#e9b949" stroke-width="10" stroke-linecap="round"/>
+<path d="M316 180L338 170M316 180L338 190M340 168V192" stroke="#c48a1c" stroke-width="5" stroke-linecap="round"/>
+<path d="M360 140C340 90 390 80 385 130C420 80 455 125 400 145" fill="none" stroke="#b58be0" stroke-width="9"/>
+<path d="M400 200Q450 190 488 160" fill="none" stroke="#e7b93e" stroke-width="18" stroke-linecap="round"/>
+<circle cx="386" cy="188" r="38" fill="#c9a6ee" stroke="#17365c" stroke-width="3"/><path d="M386 188c8-2 10 10 0 11c-14 1-18-22 0-24c22-2 30 34 2 38c-34 4-46-40-14-52" fill="none" stroke="#6d3fa3" stroke-width="4" stroke-linecap="round"/>`,
+hidung:`<path d="M170 20C165 90 150 140 75 238C60 268 95 285 140 280C140 305 125 315 140 330C150 360 190 385 250 380L330 360H440V20Z" fill="#ffd9bd" stroke="#17365c" stroke-width="3"/>
+<path d="M120 258C145 220 180 150 230 125Q300 105 355 150Q372 185 372 270L352 268Q345 240 310 244H175Q150 252 140 270Z" fill="#f28f8f" stroke="#17365c" stroke-width="3"/>
+<path d="M190 215Q260 195 345 215M215 180Q275 162 335 180M240 150Q285 138 322 152" fill="none" stroke="#ffc0b8" stroke-width="13" stroke-linecap="round"/>
+<ellipse cx="130" cy="268" rx="20" ry="7" fill="#7a3a30" transform="rotate(-22 130 268)"/>
+<path d="M135 260l16-14M143 263l22-10M130 252l10-18M150 266l24-4M128 245l18-4" stroke="#4a2c20" stroke-width="3" stroke-linecap="round"/>
+<path d="M238 124Q290 106 336 132" fill="none" stroke="#b9e08a" stroke-width="12" stroke-linecap="round"/>
+<ellipse cx="290" cy="82" rx="52" ry="15" fill="#f7d774" stroke="#9a7a12" stroke-width="3"/>
+<path d="M255 120l8-30M275 114l4-28M295 112v-28M312 117l-3-30M328 126l-10-34M340 80Q380 70 420 40" stroke="#c99a14" stroke-width="4" fill="none"/>
+<path d="M175 300Q240 285 345 292" fill="none" stroke="#c9776a" stroke-width="10" stroke-linecap="round"/>`,
+lidah:`${T(140,22,'Lidah dilihat dari atas')}
+<path d="M60 55Q140 25 220 55C245 160 225 345 140 360C55 345 35 160 60 55Z" fill="#ff8fa3" stroke="#17365c" stroke-width="3"/>
+<path d="M140 80V315" stroke="#d9647c" stroke-width="4" stroke-linecap="round"/>
+<g fill="#ffc2cd" stroke="#d9647c">${(()=>{let o='';for(let r=0;r<10;r++)for(let c=0;c<5;c++){const x=80+c*30+(r%2)*8,y=110+r*23;if(Math.abs(x-140)>8&&(y<300||(x>100&&x<185)))o+=`<circle cx="${x}" cy="${y}" r="4"/>`}return o})()}${[[88,78],[112,92],[140,102],[168,92],[192,78]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('')}</g>
+${T(375,60,'Satu papila diperbesar')}<circle cx="375" cy="205" r="118" fill="#fff" stroke="#1f6fb2" stroke-width="4" stroke-dasharray="9 6"/>
+<path d="M270 245H315C310 190 320 130 375 130S440 190 435 245H480V270Q375 345 270 270Z" fill="#ff9fb0" stroke="#17365c" stroke-width="3"/>
+<g fill="#ffe89a" stroke="#9a7a12" stroke-width="2.5"><ellipse cx="327" cy="200" rx="9" ry="17"/><ellipse cx="423" cy="200" rx="9" ry="17"/></g>
+<path d="M330 214Q345 270 375 285V318M420 214Q405 270 375 285" fill="none" stroke="#c99a14" stroke-width="6" stroke-linecap="round"/>`,
+kulit:`<rect x="60" y="100" width="380" height="55" fill="#ffc79a"/><rect x="60" y="155" width="380" height="145" fill="#f59b92"/><rect x="60" y="300" width="380" height="80" fill="#ffe08a"/>
+<g fill="#fff0b3" stroke="#d9a520" stroke-width="2">${Array.from({length:18},(_,i)=>`<ellipse cx="${84+(i%9)*42}" cy="${i<9?322:358}" rx="20" ry="17"/>`).join('')}</g>
+<path d="M60 100H440V380H60Z" fill="none" stroke="#17365c" stroke-width="3"/><path d="M60 114q25-8 50 0t50 0t50 0t50 0t50 0t50 0t50 0t30 0" fill="none" stroke="#e8a06d" stroke-width="3"/>
+<path d="M175 262Q150 160 135 35" fill="none" stroke="#5b3a29" stroke-width="7" stroke-linecap="round"/><path d="M158 110Q166 190 172 248" fill="none" stroke="#c9776a" stroke-width="18" opacity=".6"/><path d="M159 105Q167 190 175 260" fill="none" stroke="#5b3a29" stroke-width="6"/><ellipse cx="176" cy="262" rx="14" ry="18" fill="#8a5a33" stroke="#17365c" stroke-width="2"/>
+<path d="M285 100q-12 22 0 40t0 40t0 40v15" fill="none" stroke="#3d8fd1" stroke-width="7"/><path d="M285 235c30-5 35 40 5 38s-35-32-5-26s24 38-6 38s-34-26-10-30" fill="none" stroke="#3d8fd1" stroke-width="7" stroke-linecap="round"/><ellipse cx="285" cy="100" rx="7" ry="4" fill="#17365c"/>
+<path d="M440 270Q400 262 385 220L380 158M385 220L355 160M385 220L410 162" fill="none" stroke="#f7d200" stroke-width="5" stroke-linecap="round"/><g fill="#f7d200" stroke="#9a7a12" stroke-width="2"><circle cx="380" cy="155" r="7"/><circle cx="355" cy="158" r="7"/><circle cx="410" cy="160" r="7"/></g>`};
+
+/* ---------- misi: [nama, fungsi, penandaX, Y, sasaranX, Y] ---------- */
+const M={
+mata:{loc:'Negeri Mata',title:'Jelajahi Dunia Penglihatan',bg:'#d5efff',vb:'0 0 500 420',
+parts:[['Alis mata','Menahan keringat dan air agar tidak langsung masuk ke mata.',90,35,190,47],
+['Kelopak mata','Menutup dan melindungi mata. Saat berkedip, kelopak membasahi mata.',420,95,290,88],
+['Bulu mata','Menghalangi debu dan kotoran kecil agar tidak masuk ke mata.',90,100,180,81],
+['Sklera','Lapisan putih yang kuat. Sklera melindungi bagian dalam mata.',150,205,200,211],
+['Koroid','Lapisan berisi pembuluh darah yang membawa makanan untuk mata.',360,205,310,224],
+['Retina','Tempat bayangan benda ditangkap, lalu diubah menjadi pesan ke otak.',460,265,332,274],
+['Lensa','Memfokuskan cahaya agar bayangan jatuh tepat di retina.',90,390,193,325],
+['Saraf optik','Membawa pesan dari mata ke otak sehingga kita bisa melihat.',455,400,430,350]],
+care:['Membaca di tempat yang terang','Menjaga jarak mata dengan buku atau layar','Mengistirahatkan mata setelah melihat layar','Tidak mengucek mata dengan tangan kotor'],
+q:['Raka membaca di kamar yang gelap. Apa yang sebaiknya ia lakukan?',['Menyalakan lampu agar terang','Mendekatkan buku ke hidung','Mengucek mata','Membaca sambil tiduran'],'Cahaya yang cukup membuat mata tidak cepat lelah.']},
+telinga:{loc:'Gua Pendengaran',title:'Temukan Keajaiban Pendengaran',bg:'#e9ddff',vb:'0 0 500 340',
+parts:[['Daun telinga','Menangkap dan mengumpulkan bunyi dari sekitar kita.',30,40,70,115],
+['Liang telinga','Saluran yang mengantarkan bunyi ke gendang telinga.',170,300,180,185],
+['Gendang telinga','Selaput tipis yang bergetar saat terkena bunyi.',230,60,266,153],
+['Tulang pendengaran','Tiga tulang kecil yang meneruskan dan memperkuat getaran.',310,45,305,152],
+['Rumah siput (koklea)','Mengubah getaran menjadi pesan untuk dikirim ke otak.',420,285,398,215],
+['Saraf pendengaran','Membawa pesan bunyi dari koklea ke otak.',465,80,462,177]],
+care:['Tidak memasukkan benda ke liang telinga','Tidak mendengarkan suara terlalu keras','Membersihkan daun telinga dengan lembut','Memeriksakan ke dokter jika telinga sakit'],
+q:['Mana kebiasaan yang menjaga kesehatan telinga?',['Mengecilkan suara musik','Mengorek telinga dengan lidi','Berteriak di dekat telinga teman','Memasukkan manik-manik ke telinga'],'Suara yang terlalu keras dapat merusak pendengaran.']},
+hidung:{loc:'Taman Aroma',title:'Jelajahi Dunia Aroma',bg:'#d3f5e1',vb:'0 0 500 400',
+parts:[['Lubang hidung','Jalan masuk dan keluarnya udara saat kita bernapas.',70,340,128,270],
+['Rambut hidung','Menyaring debu dan kotoran dari udara yang masuk.',50,170,142,248],
+['Rongga hidung','Ruang yang dilewati udara. Di sini udara dihangatkan dan dilembapkan.',415,240,300,200],
+['Saraf pembau','Menangkap bau lalu mengirim pesannya ke otak.',420,115,312,100]],
+care:['Menutup hidung atau memakai masker di tempat berdebu','Tidak memasukkan benda ke hidung','Mengeluarkan ingus dengan pelan','Tidak mencabuti rambut hidung'],
+q:['Apa gunanya rambut halus di dalam hidung?',['Menyaring debu dari udara','Mengecap rasa makanan','Mendengar bunyi','Membuat hidung berwarna'],'Rambut hidung menahan debu sebelum udara masuk lebih dalam.']},
+lidah:{loc:'Istana Rasa',title:'Petualangan Mengenal Berbagai Rasa',bg:'#ffdfe5',vb:'0 0 500 380',
+note:'Tahukah kamu? Rasa manis, asin, asam, pahit, dan gurih dapat dikenali oleh berbagai bagian lidah yang memiliki kuncup pengecap. Tidak hanya satu rasa di satu tempat.',
+parts:[['Permukaan lidah','Bagian atas lidah yang bersentuhan dengan makanan. Terasa agak kasar.',30,230,95,230],
+['Papila','Tonjolan kecil di permukaan lidah. Banyak papila berisi kuncup pengecap.',255,100,168,94],
+['Kuncup pengecap','Menerima rasa dari makanan dan minuman. Letaknya sangat kecil di papila.',462,140,425,195],
+['Saraf pengecap','Membawa pesan rasa dari kuncup pengecap ke otak.',455,355,378,310]],
+care:['Menyikat lidah dengan lembut','Tidak makan atau minum yang terlalu panas','Minum air putih yang cukup','Makan buah dan sayur'],
+q:['Di bagian mana lidah dapat merasakan manis?',['Di berbagai bagian lidah yang punya kuncup pengecap','Hanya di ujung lidah','Hanya di pangkal lidah','Hanya di tengah lidah'],'Berbagai bagian lidah bisa mengenali berbagai rasa.']},
+kulit:{loc:'Hutan Sentuhan',title:'Rahasia Indera Peraba',bg:'#ffe9c9',vb:'0 0 500 400',
+parts:[['Epidermis','Lapisan paling luar yang melindungi tubuh dari kuman.',30,95,100,130],
+['Dermis','Lapisan tengah. Di sini ada saraf, kelenjar keringat, dan akar rambut.',30,215,100,215],
+['Hipodermis','Lapisan paling bawah berisi lemak. Menjaga tubuh hangat dan meredam benturan.',30,345,90,340],
+['Ujung saraf','Merasakan sentuhan, tekanan, panas, dingin, dan nyeri.',470,90,410,160],
+['Kelenjar keringat','Menghasilkan keringat untuk membantu mendinginkan tubuh.',330,50,285,250],
+['Akar rambut','Tempat rambut tertanam dan tumbuh.',225,50,176,262]],
+care:['Mandi teratur dengan sabun','Mengeringkan badan setelah mandi','Memakai pakaian yang bersih','Berlindung dari panas matahari yang terik'],
+q:['Setelah bermain dan berkeringat, apa yang sebaiknya kamu lakukan?',['Mandi dan ganti baju bersih','Tetap memakai baju basah','Menggaruk kulit kuat-kuat','Tidur tanpa membersihkan diri'],'Kulit yang bersih terhindar dari gatal dan kuman.']}};
+const KEYS=Object.keys(M),doneN=()=>KEYS.filter(k=>S.done[k]).length;
+
+/* ---------- suara ---------- */
+let AC;
+function bip(f,t,d,type='sine',v=.25){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const s=AC.currentTime+t;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}
+function play(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+if(k=='bel'){[0,.7].forEach(t=>{bip(880,t,.7);bip(1760,t,.5,'sine',.1)})}
+if(k=='drum'){[0,.35,.7,.9].forEach(t=>bip(90,t,.25,'triangle',.8))}
+if(k=='jam'){for(let i=0;i<6;i++)bip(i%2?1200:1700,i*.5,.05,'square',.15)}
+if(k=='benar'){bip(660,0,.15);bip(990,.13,.25)}
+if(k=='salah'){bip(300,0,.2,'triangle');bip(230,.18,.3,'triangle')}
+}catch(e){}}
+
+/* ---------- navigasi ---------- */
+let page='home';
+function go(p){page=p;render();window.scrollTo(0,0)}
+const quizOpen=()=>S.guru||doneN()==5;
+function header(){$('#top').innerHTML=page=='home'?'':`<button onclick="go('home')">🏠 Beranda</button><button onclick="go('peta')">🗺️ Peta</button><div class="bar" title="Progres misi"><i style="width:${doneN()*20}%"></i></div><b>Misi ${doneN()}/5</b>`}
+function render(){header();const a=$('#app');
+if(M[page])return misi(page);
+({home(){a.innerHTML=`<div class="c" style="padding-top:20px"><h1>Petualangan<br>Panca Indera</h1><p style="margin:8px">Ayo Jelajahi Tubuh Kita dan Temukan Keajaiban Panca Indera!</p>
+<div class="float">${prof(170)}</div><div class="card">Halo, penjelajah cilik! Aku <b>Profesor Panca</b>. Bersama lima sahabatku, ayo selesaikan misi!<div class="row" style="gap:4px">${KEYS.map(k=>`<div>${mascot(k,86)}<br><b style="text-transform:capitalize">${k}</b></div>`).join('')}</div></div>
+<div class="row"><button class="big" onclick="go('tujuan')">▶ MULAI PETUALANGAN</button><button onclick="go('petunjuk')">❓ PETUNJUK</button></div></div>`},
+petunjuk(){a.innerHTML=`<h2>Petunjuk Bermain</h2><div class="card"><ol><li>Baca tujuan belajar.</li><li>Pilih misi di peta petualangan.</li><li>Klik angka pada gambar untuk mengenal setiap bagian.</li><li>Jawab tantangan kecil untuk mendapat bintang misi.</li><li>Selesaikan 5 misi untuk membuka Kuis Tantangan.</li><li>Selesaikan kuis, lalu ambil sertifikatmu.</li></ol></div>
+<div class="card c"><h3>Untuk guru</h3><p>Mode Guru membuka kuis tanpa harus menyelesaikan misi.</p><div class="row"><button onclick="S.guru=!S.guru;save();render()">Mode Guru: ${S.guru?'AKTIF':'mati'}</button><button onclick="Object.assign(S,blank());save();QZ=null;PL=null;go('home')">🔄 Mulai dari awal (murid baru)</button></div></div><div class="row"><button class="big" onclick="go('home')">Kembali</button></div>`},
+tujuan(){a.innerHTML=`<h2>🎯 Papan Misi: Tujuan Pembelajaran</h2><div class="c">${prof(100)}</div><div class="card" style="background:#fff6cf;border:8px solid #c58f52"><p>Setelah berpetualang, kamu dapat:</p>${['Mengidentifikasi lima macam panca indera manusia.','Mengidentifikasi bagian-bagian panca indera.','Menjelaskan fungsi bagian-bagian panca indera.','Menjelaskan cara menjaga kesehatan panca indera.'].map(t=>`<p style="background:#fff;border-radius:14px;padding:12px;margin-top:10px">⭐ ${t}</p>`).join('')}</div><div class="row"><button class="big" onclick="go('peta')">Buka Peta 🗺️</button></div>`},
+peta(){a.innerHTML=`<h2>Peta Petualangan</h2><p class="c" style="margin-bottom:12px">Pilih satu lokasi. Kumpulkan lima bintang misi!</p><div class="grid">${KEYS.map((k,i)=>`<div class="loc" style="background:${M[k].bg}"><b>Misi ${i+1}</b><h3>${M[k].loc}</h3>${mascot(k)}<p>${S.done[k]?'⭐ Selesai!':'Belum selesai'}</p><button class="blue" onclick="go('${k}')">${S.done[k]?'Kunjungi lagi':'Masuk Misi'}</button></div>`).join('')}
+<div class="loc" style="background:#fff"><h3>Arena Latihan</h3><div class="emo">🎲</div><p>Lima permainan seru</p><button class="blue" onclick="PL=null;go('coba')">Ayo Mencoba!</button></div>
+<div class="loc" style="background:var(--yel)"><h3>Kuis Tantangan</h3><div class="emo">${quizOpen()?'🏆':'🔒'}</div><p>${quizOpen()?'10 soal berhadiah bintang':'Selesaikan 5 misi dulu'}</p><button class="big" ${quizOpen()?'':'disabled'} onclick="QZ=null;go('kuis')">Tantang!</button></div></div>
+${S.best!==null?`<div class="row"><button onclick="go('sertifikat')">🎓 Lihat Sertifikat</button></div>`:''}`},
+coba,kuis,sertifikat})[page]()}
+
+/* ---------- halaman misi ---------- */
+let sel=null,chal=null;
+function misi(k){const m=M[k],seen=S.seen[k]||(S.seen[k]=[]);
+if(!chal||chal.k!=k){chal={k,opts:shuffle(m.q[1]),pick:null};sel=null}
+const all=seen.length==m.parts.length,right=m.q[1][0],ok=chal.pick===right;
+const spots=m.parts.map((p,i)=>`<g class="hs ${seen.includes(i)?'seen':''} ${sel===i?'on':''}" onclick="pick('${k}',${i})"><line x1="${p[2]}" y1="${p[3]}" x2="${p[4]}" y2="${p[5]}"/><circle cx="${p[4]}" cy="${p[5]}" r="4" fill="#17365c"/><circle class="n" cx="${p[2]}" cy="${p[3]}" r="19"/><text x="${p[2]}" y="${p[3]+5}" text-anchor="middle">${i+1}</text></g>`).join('');
+$('#app').innerHTML=`<h2>${m.title}</h2><div class="two"><div class="card"><svg viewBox="${m.vb}" style="width:100%">${ART[k]}${spots}</svg><div class="chips">${m.parts.map((p,i)=>`<button class="${seen.includes(i)?'seen':''} ${sel===i?'on':''}" onclick="pick('${k}',${i})">${i+1}. ${p[0]}</button>`).join('')}</div></div>
+<div><div class="c">${mascot(k,100)}</div><div class="info ${sel===null?'':'pop'}" aria-live="polite">${sel===null?'<h3>Ayo jelajahi!</h3>Klik angka atau nama bagian.':`<h3>${m.parts[sel][0]}</h3>${m.parts[sel][1]}`}</div><p class="c" style="margin:10px">Sudah dipelajari: <b>${seen.length}/${m.parts.length}</b></p>
+${m.note?`<div class="card" style="background:var(--mint)">💡 ${m.note}</div>`:''}<div class="card"><h3>💚 Cara menjaganya</h3><ul>${m.care.map(c=>`<li>${c}</li>`).join('')}</ul></div></div></div>
+<div class="card"><h3>⚡ Tantangan Kecil</h3>${all||S.done[k]?`<p>${m.q[0]}</p><div class="opts">${chal.opts.map((o,i)=>`<button class="${chal.pick===o?(ok?'ok':'no'):''}" ${ok?'disabled':''} onclick="jawabMisi('${k}',${i})">${o}</button>`).join('')}</div>${chal.pick?`<div class="fb ${ok?'ok':'no'}">${ok?`⭐ Hebat! Jawabanmu benar! ${m.q[2]}`:'Belum tepat. Ayo coba lagi, kamu pasti bisa!'}</div>`:''}`:'<p>🔒 Pelajari semua bagian dulu, ya.</p>'}</div>
+<div class="row"><button onclick="go('peta')">🗺️ Kembali ke Peta</button><button class="blue" onclick="go('${KEYS[KEYS.indexOf(k)+1]||'coba'}')">Lanjut ➜</button></div>`;header()}
+function pick(k,i){sel=i;if(!S.seen[k].includes(i)){S.seen[k].push(i);save()}misi(k)}
+function jawabMisi(k,i){chal.pick=chal.opts[i];const ok=chal.pick===M[k].q[1][0];play(ok?'benar':'salah');if(ok){S.done[k]=true;save()}misi(k)}
+
+/* ---------- ayo mencoba ---------- */
+const GAMES=[
+{t:'🔊 Tebak Suara',qs:[['Suara apakah ini?',['Lonceng','Drum','Jam berdetak'],'Lonceng','bel'],['Suara apakah ini?',['Jam berdetak','Drum','Lonceng'],'Drum','drum'],['Suara apakah ini?',['Drum','Lonceng','Jam berdetak'],'Jam berdetak','jam']]},
+{t:'👃 Kenali Aroma',qs:[['🌸 Aromanya harum, tumbuh di taman. Apakah itu?',['Bunga melati','Ikan asin','Sampah'],'Bunga melati'],['🍊 Aromanya segar, buahnya bulat berwarna jingga.',['Jeruk','Bawang','Kopi'],'Jeruk'],['☕ Aromanya khas, berasal dari biji yang disangrai.',['Kopi','Sabun','Bunga mawar'],'Kopi']]},
+{t:'🧩 Cocokkan Benda',qs:[['🌈 Warna pelangi',['Mata','Telinga','Lidah'],'Mata'],['🔔 Bunyi bel sekolah',['Telinga','Hidung','Kulit'],'Telinga'],['🧴 Wangi parfum',['Hidung','Mata','Lidah'],'Hidung'],['🍬 Manisnya permen',['Lidah','Telinga','Kulit'],'Lidah'],['🧊 Dinginnya es batu',['Kulit','Hidung','Telinga'],'Kulit']]},
+{t:'✋ Kenali Tekstur',qs:[['☁️ Bagaimana rasanya menyentuh kapas?',['Lembut','Kasar','Keras'],'Lembut'],['🪵 Bagaimana rasanya menyentuh amplas?',['Kasar','Licin','Lembut'],'Kasar'],['🪨 Bagaimana rasanya menekan batu?',['Keras','Empuk','Lembek'],'Keras'],['🪞 Bagaimana permukaan cermin?',['Licin','Kasar','Berbulu'],'Licin']]},
+{t:'🏃 Indera Apa Ini?',qs:[['📖 Membaca buku cerita',['Mata','Hidung','Lidah'],'Mata'],['🎵 Mendengarkan lagu',['Telinga','Mata','Kulit'],'Telinga'],['🍲 Mencicipi kuah sup',['Lidah','Telinga','Mata'],'Lidah'],['🧸 Meraba bulu boneka',['Kulit','Hidung','Telinga'],'Kulit']]}];
+let PL=null;
+function coba(){if(!PL)PL={g:0,i:0,pick:null};const a=$('#app');
+if(PL.g>=GAMES.length){a.innerHTML=`<div class="card c pop"><div class="emo">🎉</div><h2>Semua latihan selesai!</h2><p>Kamu penjelajah yang teliti.</p><div class="row"><button onclick="PL=null;coba()">Main lagi</button><button class="big" onclick="go('peta')">Kembali ke Peta</button></div></div>`;return}
+const g=GAMES[PL.g],q=g.qs[PL.i];if(!PL.opts)PL.opts=shuffle(q[1]);const ok=PL.pick===q[2];
+a.innerHTML=`<h2>Ayo Mencoba!</h2><div class="chips" style="margin-bottom:12px">${GAMES.map((x,i)=>`<button class="${i==PL.g?'on':''}" onclick="PL={g:${i},i:0,pick:null};coba()">${x.t}</button>`).join('')}</div>
+<div class="card c"><h3>${g.t} (${PL.i+1}/${g.qs.length})</h3><p style="font-size:21px">${q[0]}</p>${q[3]?`<div class="row"><button class="blue" onclick="play('${q[3]}')">▶ Putar suara</button></div><p><small>Nyalakan volume perangkatmu.</small></p>`:''}
+<div class="opts">${PL.opts.map((o,i)=>`<button class="c ${PL.pick===o?(ok?'ok':'no'):''}" ${ok?'disabled':''} onclick="jawabCoba(${i})">${o}</button>`).join('')}</div>
+${PL.pick?`<div class="fb ${ok?'ok':'no'}">${ok?'Hebat! Jawabanmu benar!':'Belum tepat, coba sekali lagi ya!'}</div>`:''}${ok?'<div class="row"><button class="big" onclick="lanjutCoba()">Lanjut ➜</button></div>':''}</div>`}
+function jawabCoba(i){PL.pick=PL.opts[i];play(PL.pick===GAMES[PL.g].qs[PL.i][2]?'benar':'salah');coba()}
+function lanjutCoba(){PL.i++;if(PL.i>=GAMES[PL.g].qs.length){PL.g++;PL.i=0}PL.pick=null;PL.opts=null;coba()}
+
+/* ---------- kuis: jawaban benar selalu di urutan pertama, lalu diacak ---------- */
+const QUIZ=[
+['mata','Ada berapa macam panca indera manusia?',['Lima','Tiga','Empat','Enam'],'Panca berarti lima: mata, telinga, hidung, lidah, dan kulit.'],
+['mata','Bagian mata yang menangkap bayangan benda adalah …',['Retina','Alis mata','Sklera','Bulu mata'],'Retina menangkap bayangan, lalu pesannya dikirim ke otak.'],
+['mata','Apa fungsi bulu mata?',['Menghalangi debu masuk ke mata','Membawa pesan ke otak','Menghasilkan suara','Memfokuskan cahaya'],'Bulu mata menjaga mata dari debu dan kotoran kecil.'],
+['telinga','Bagian telinga yang bergetar saat terkena bunyi adalah …',['Gendang telinga','Daun telinga','Saraf pendengaran','Rambut hidung'],'Gendang telinga adalah selaput tipis yang mudah bergetar.'],
+['telinga','Daun telinga berguna untuk …',['Menangkap dan mengumpulkan bunyi','Mencium bau','Mengecap rasa','Menghasilkan keringat'],'Bentuk daun telinga membantu mengumpulkan bunyi.'],
+['hidung','Saat mencium wangi bunga, bagian yang menangkap bau adalah …',['Saraf pembau','Retina','Koklea','Papila'],'Saraf pembau ada di bagian atas rongga hidung.'],
+['lidah','Tonjolan kecil di permukaan lidah disebut …',['Papila','Koroid','Dermis','Koklea'],'Papila adalah tonjolan kecil yang membuat lidah terasa kasar.'],
+['kulit','Lapisan kulit paling luar adalah …',['Epidermis','Dermis','Hipodermis','Sklera'],'Epidermis di luar, dermis di tengah, hipodermis di bawah.'],
+['kulit','Dengan indera apa kita tahu bahwa air teh terasa hangat saat gelasnya dipegang?',['Kulit','Telinga','Hidung','Mata'],'Ujung saraf di kulit dapat merasakan panas dan dingin.'],
+['telinga','Cara menjaga kesehatan telinga yang benar adalah …',['Tidak memasukkan benda ke liang telinga','Mendengar musik sangat keras','Mengorek telinga dengan peniti','Berteriak di dekat telinga'],'Benda yang masuk bisa melukai gendang telinga.']];
+let QZ=null;
+const starRow=h=>`<div class="stars">${h.map(x=>x===true?'<b>★</b>':x===false?'✕':'☆').join('')}</div>`;
+function kuis(){const a=$('#app');
+if(!quizOpen())return go('peta');
+if(!QZ){a.innerHTML=`<div class="card c" style="background:linear-gradient(var(--yel),#fff)"><h2>🏆 Kuis Tantangan Panca Indera</h2><div class="row">${KEYS.map(k=>mascot(k,70)).join('')}</div><p style="margin-top:10px">10 soal · 10 poin per soal · kumpulkan bintang dan raih lencana!</p><div class="row" style="gap:20px"><div>🥇<br><b>Emas</b><br>9–10 benar</div><div>🥈<br><b>Perak</b><br>7–8 benar</div><div>🥉<br><b>Perunggu</b><br>0–6 benar</div></div><div class="row"><button class="big" onclick="mulaiKuis()">Mulai Tantangan!</button></div></div>`;return}
+if(QZ.i>=QUIZ.length)return hasil();
+const q=QZ.list[QZ.i],ans=QZ.pick!==null,ok=QZ.pick===q[2][0];
+a.innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 8px"><b>Soal ${QZ.i+1}/10</b><b>Skor: ${QZ.n*10}</b><b>🔥 Beruntun: ${QZ.streak}</b></div>${starRow(QUIZ.map((_,i)=>QZ.hist[i]))}
+<div class="card" style="margin-top:8px"><div class="c">${mascot(q[0],90)}</div><h3 class="c" style="font-size:21px">${q[1]}</h3><div class="opts">${QZ.opts.map((o,i)=>`<button class="${ans&&o===q[2][0]?'ok':ans&&o===QZ.pick?'no':''}" ${ans?'disabled':''} onclick="jawabKuis(${i})"><b>${'ABCD'[i]}.</b> ${o}${ans&&o===q[2][0]?' ✓':ans&&o===QZ.pick?' ✗':''}</button>`).join('')}</div>
+${ans?`<div class="fb pop ${ok?'ok':'no'}" aria-live="polite">${ok?`Hebat! Jawabanmu benar! ⭐ +10<br><span style="font-weight:600">${q[3]}</span>`:`Tidak apa-apa, tetap semangat! 💪<br><span style="font-weight:600">Jawaban yang benar: <b>${q[2][0]}</b>. ${q[3]}</span>`}</div><div class="row"><button class="big" onclick="QZ.i++;QZ.pick=null;acak();kuis();window.scrollTo(0,0)">${QZ.i==9?'Lihat Hasil 🏁':'Soal Berikutnya ➜'}</button></div>`:''}</div>`}
+const acak=()=>{if(QZ.i<QUIZ.length)QZ.opts=shuffle(QZ.list[QZ.i][2])};
+function mulaiKuis(){QZ={list:shuffle(QUIZ),i:0,n:0,streak:0,hist:[],pick:null,wrong:[]};acak();kuis()}
+function jawabKuis(i){if(QZ.pick!==null)return;const q=QZ.list[QZ.i];QZ.pick=QZ.opts[i];const ok=QZ.pick===q[2][0];QZ.hist[QZ.i]=ok;if(ok){QZ.n++;QZ.streak++}else{QZ.streak=0;QZ.wrong.push(q)}play(ok?'benar':'salah');kuis()}
+const level=n=>n>=9?['🥇','Lencana Emas',3,'Luar biasa! Kamu sudah sangat paham panca indera.']:n>=7?['🥈','Lencana Perak',2,'Bagus sekali! Sedikit lagi menuju emas.']:['🥉','Lencana Perunggu',1,'Terima kasih sudah berani mencoba. Jelajahi lagi misinya, kamu pasti bisa!'];
+function hasil(){const n=QZ.n,l=level(n);if(S.best===null||n>S.best){S.best=n;save()}
+$('#app').innerHTML=`<div class="card c pop"><h2>Hasil Tantangan</h2><div class="stars bigstar">${[1,2,3].map(i=>i<=l[2]?'<b>★</b>':'☆').join('')}</div><div class="emo">${l[0]}</div><h3>${l[1]}</h3><p style="font-size:34px;font-weight:900">Skor ${n*10}</p><p>Jawaban benar: <b>${n} dari 10</b></p><p style="margin-top:8px">${l[3]}</p><div class="row"><button onclick="mulaiKuis()">🔁 Coba Lagi</button><button class="big" onclick="go('sertifikat')">🎓 Ambil Sertifikat</button></div></div>
+${QZ.wrong.length?`<div class="card"><h3>📘 Ayo pelajari lagi</h3>${QZ.wrong.map(q=>`<p style="margin-top:10px">${q[1]}<br><b>${q[2][0]}.</b> ${q[3]}</p>`).join('')}</div>`:''}`}
+
+/* ---------- sertifikat ---------- */
+function sertifikat(){if(S.best===null)return go('peta');const l=level(S.best);
+$('#app').innerHTML=`<div class="card cert pop"><div>${prof(100)}</div><h2>SERTIFIKAT PENJELAJAH</h2><p>Diberikan kepada</p><p id="nm" style="font-size:30px;font-weight:900;border-bottom:3px dashed #f5ad00;display:inline-block;min-width:60%;margin:6px"></p><p>atas keberhasilan menyelesaikan Petualangan Panca Indera</p><div class="emo">🏅</div><h3>Penjelajah Hebat Panca Indera</h3><p>Misi selesai: ${doneN()}/5 · Skor kuis terbaik: ${S.best*10} · ${l[0]} ${l[1]}</p><div class="row" style="gap:4px">${KEYS.map(k=>mascot(k,60)).join('')}</div><p style="margin-top:10px"><b>Selamat!</b> Jaga selalu panca inderamu dan teruslah ingin tahu.</p></div>
+<div class="c"><label for="in">Tulis namamu:</label><br><input id="in" maxlength="40" autocomplete="off"></div><div class="row"><button onclick="go('peta')">🗺️ Peta</button><button class="blue" onclick="go('home')">🏠 Beranda</button></div>`;
+const i=$('#in'),n=$('#nm'),set=()=>n.textContent=S.name||'…………';i.value=S.name;set();i.oninput=()=>{S.name=i.value;set();save()}}
+render();
+</script>
+</body>
+</html>
